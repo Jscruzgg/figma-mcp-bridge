@@ -1,0 +1,26 @@
+{
+  "name": "figma-mcp-bridge",
+  "version": "1.0.0",
+  "description": "MCP server + Figma plugin bridge: lets Claude read and fully edit Figma Design files through the Plugin API, with no MCP rate limits.",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "figma-mcp-bridge": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "check:plugin": "node --check plugin/code.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.31.0",
+    "ws": "^8.22.0",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.3",
+    "@types/ws": "^8.18.1",
+    "typescript": "^7.0.2"
+  }
+}

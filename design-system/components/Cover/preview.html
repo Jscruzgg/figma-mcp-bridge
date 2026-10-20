@@ -1,0 +1,39 @@
+<!-- @dsCard height=288 -->
+<div class="cover">
+  <style>
+    .cover { position: relative; width: 960px; height: 288px; background: var(--surface-page); overflow: hidden; font-family: var(--font-sans); }
+    .cover svg { position: absolute; left: 0; top: 0; }
+    .cover .ink { fill: var(--primary-900); }
+    .cover .ink-2 { fill: var(--primary-800); }
+    .cover .brand { fill: var(--primary-600); }
+    .cover .member { fill: var(--primary-400); }
+    .cover .tint { fill: var(--primary-200); }
+    .cover .lilac { fill: var(--accent-purple); }
+    .cover .slab { rx: var(--radius-3xl); }
+    .cover .text { position: absolute; left: 40px; bottom: 32px; max-width: 880px; display: flex; flex-direction: column; gap: var(--space-2); }
+    .cover h1 { margin: 0; font-size: 64px; line-height: 0.95; font-weight: 500; letter-spacing: -0.01em; color: var(--text-primary); }
+    .cover p { margin: 0; font-size: 14px; line-height: 20px; color: var(--text-secondary); max-width: 440px; }
+  </style>
+  <svg width="960" height="112" viewBox="0 0 960 112" aria-hidden="true">
+    <!--
+      blocks: primary-900 slab 420×136 (radius-3xl, bleeds off the top) · primary-600 pill 236×64 · discs r32 in primary-400, primary-200, accent-purple, primary-600 (bleeds right)
+      arrangement: top band (name too wide for the 440px zone at 64px): slab left, pill middle, a row of avatar discs to the right edge
+      pattern: soft, friendly, radius-full everywhere → pills and discs; the slab carries four 64×40 tab pills, one active in primary-600, the tab bar motif
+      scales: pills 64×40 (rx 20) at space-24 pitch, discs 64 (size-touch+space-5) at 76 pitch, gaps space-4, radius-3xl, radius-full
+    -->
+    <rect class="ink slab" x="0" y="-24" width="420" height="136"/>
+    <rect class="brand" x="32" y="40" width="64" height="40" rx="20"/>
+    <rect class="ink-2" x="128" y="40" width="64" height="40" rx="20"/>
+    <rect class="ink-2" x="224" y="40" width="64" height="40" rx="20"/>
+    <rect class="ink-2" x="320" y="40" width="64" height="40" rx="20"/>
+    <rect class="brand" x="436" y="24" width="236" height="64" rx="32"/>
+    <circle class="member" cx="720" cy="56" r="32"/>
+    <circle class="tint" cx="796" cy="56" r="32"/>
+    <circle class="lilac" cx="872" cy="56" r="32"/>
+    <circle class="brand" cx="948" cy="56" r="32"/>
+  </svg>
+  <div class="text">
+    <h1>Homie Design System</h1>
+    <p>Tranquilo, suave y claro: la base para apps móviles de vida compartida.</p>
+  </div>
+</div>

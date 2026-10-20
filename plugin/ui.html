@@ -1,0 +1,98 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; padding: 12px; font: 12px/1.4 Inter, system-ui, sans-serif; background: var(--figma-color-bg, #fff); color: var(--figma-color-text, #111); }
+  .row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #d33; flex: none; }
+  .dot.on { background: #1bc47d; }
+  .dot.wait { background: #f5a623; }
+  #status { font-weight: 600; }
+  #file, #log { color: var(--figma-color-text-secondary, #666); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  input { width: 64px; padding: 3px 6px; font: inherit; border: 1px solid var(--figma-color-border, #ccc); border-radius: 4px; background: transparent; color: inherit; }
+  button { padding: 4px 10px; font: inherit; border: 0; border-radius: 4px; background: var(--figma-color-bg-brand, #0d99ff); color: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="row"><span class="dot" id="dot"></span><span id="status">Disconnected</span></div>
+  <div class="row" id="file">—</div>
+  <div class="row">
+    <label>Port <input id="port" value="3055" /></label>
+    <button id="reconnect">Reconnect</button>
+  </div>
+  <div class="row" id="log">Waiting for Claude…</div>
+<script>
+  let ws = null;
+  let info = null;
+  let retryTimer = null;
+  let handoff = false;
+  let commands = 0;
+  const $ = (id) => document.getElementById(id);
+
+  function setStatus(text, state) {
+    $("status").textContent = text;
+    $("dot").className = "dot" + (state === "on" ? " on" : state === "wait" ? " wait" : "");
+  }
+
+  function send(obj) {
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj));
+  }
+
+  function connect() {
+    clearTimeout(retryTimer);
+    if (ws) { ws.onclose = null; try { ws.close(); } catch (e) {} }
+    const port = $("port").value.trim() || "3055";
+    setStatus("Connecting to localhost:" + port + "…", "wait");
+    try {
+      ws = new WebSocket("ws://localhost:" + port);
+    } catch (e) {
+      scheduleRetry();
+      return;
+    }
+    ws.onopen = () => {
+      setStatus("Connected to Claude", "on");
+      if (info) send({ type: "hello", info });
+    };
+    ws.onclose = () => {
+      setStatus(handoff ? "Switching Claude session…" : "Disconnected — retrying…", handoff ? "wait" : "off");
+      scheduleRetry(handoff ? 300 : 2000);
+      handoff = false;
+    };
+    ws.onerror = () => {};
+    ws.onmessage = (ev) => {
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      if (msg.type === "takeover") { handoff = true; $("log").textContent = "Another Claude session took over"; return; }
+      if (!msg.id || !msg.command) return;
+      commands++;
+      $("log").textContent = "#" + commands + " " + msg.command;
+      parent.postMessage({ pluginMessage: { type: "command", id: msg.id, command: msg.command, params: msg.params || {} } }, "*");
+    };
+  }
+
+  function scheduleRetry(ms) {
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(connect, ms || 2000);
+  }
+
+  window.onmessage = (event) => {
+    const msg = event.data && event.data.pluginMessage;
+    if (!msg) return;
+    if (msg.type === "info") {
+      const first = !info;
+      info = msg.info;
+      $("file").textContent = info.fileName + " · " + info.pageName;
+      send({ type: first ? "hello" : "context", info });
+    } else if (msg.type === "response") {
+      send({ id: msg.id, result: msg.result, error: msg.error });
+    }
+  };
+
+  setInterval(() => send({ type: "ping" }), 20000);
+  $("reconnect").onclick = connect;
+  connect();
+</script>
+</body>
+</html>

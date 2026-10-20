@@ -1,0 +1,15 @@
+{
+  "name": "Claude MCP Bridge",
+  "id": "claude-mcp-bridge-local-dev",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "permissions": ["teamlibrary", "currentuser"],
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "devAllowedDomains": ["http://localhost:3055", "ws://localhost:3055"],
+    "reasoning": "Connects only to the local figma-mcp-bridge server so Claude can read and edit this file."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "figma-bridge": {
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": ["C:\\Users\\JuanC\\OneDrive\\Documentos\\02. Figma con claude\\dist\\index.js"],
+      "env": { "FIGMA_BRIDGE_PORT": "3055" }
+    }
+  }
+}
